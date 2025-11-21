@@ -1,0 +1,112 @@
+MODULE main
+VAR
+  P1 : {END_Id_8921db53-b2cf-4569-afd7-6765107a1630};
+  P2 : {Id_18ea2ca9-56c7-498b-a6d2-da8bc663430c,Id_1dba83a6-3d2f-458f-98c9-16ac6d84ec0f,Id_f8c4f1ee-18b1-4e42-b4f8-06c9ce98aae3,Id_74a92f03-ba82-4a92-b2e7-fcee63445dc6,Id_1bbfcaf7-2f4b-4db8-9645-5c859364be75,Id_d5ebb8d3-d66d-467c-9cd2-f07dc896da3f,Id_4b2bd829-c84a-485a-b890-1a181b69f4d0,Id_d923fb72-cc26-4aa0-8e40-c690b3959e74,Id_3d075887-9e6d-4b0c-a675-ae7dc1a5a9a1,Id_b9d46dc8-488b-4368-8ecf-e1ff769e91a1,Id_526f20a2-402c-404d-8e3a-083be9e58fd0,Id_23f7404e-40c3-4c6c-a274-aae58ad6185c,Id_3327094c-d714-40cc-8cee-a8c2088fd260,Id_0eb1dd11-0a03-4a4a-aacb-246daa5b1686,Id_4965f725-9681-4aba-97dd-023c52739ced,Id_bab9812e-c6f8-4f05-a551-d9818546f9c6,END_Id_fbd8865e-a9fb-4c0a-97f2-efbe1b789b35};
+  P3 : {Id_4f781210-694b-403e-bac9-93681834cae3,Id_edd8fa71-38b3-46ca-80c7-0abe4a25f783,Id_c3f6e17b-1497-4792-8ee7-810bdd80f7f1,Id_c500dc0c-e292-43a2-9fac-442816600bec,Id_06c9a27e-2cfd-43ed-aace-8a45b95f9fba,Id_4cad0295-0f88-4636-a4f6-b798916ee309,Id_9c2f38f4-6d15-4b23-b51d-afb9c21b9ffd,Id_170e60d4-893e-492d-b410-b282c6636c16,Id_1900887b-485a-44d1-9551-7be66fbca42e,Id_e3a1b823-de63-441d-9430-23b8005064bf,END_Id_6f9a071d-0fd7-4366-b236-5f8337c3ee92};
+  P4 : {Id_73a667d9-30e9-45a6-b551-de0aa4f0bcdd,Id_ca30de27-658c-46c0-9d5b-31a087cb0bbd,Id_ee6d9547-ee54-470f-8c38-15065d6aef66,Id_33c7b545-1adb-49eb-9371-e9d4255974c3,Id_7c8e4748-75e3-4510-8c87-52720d6e12c6,Id_d57ed7f6-59c9-4b54-b706-80ed3dbdfc6e,Id_38f4619e-8003-4c5c-973b-54648de0958b,Id_89e828e3-36f5-4419-8464-fc81cd429303,Id_b59a0f69-a33a-4eec-9ae4-8c838f145a98,Id_3435284d-d473-4d79-8918-41feefee97ed,Id_fad45c03-7d6f-4292-afb3-4d051cad97d2,Id_1f7bd6c1-5aba-4b39-9ee5-8e72ae4b6cc2,Id_f83bb0d2-ef2c-406b-8f8d-1c47a7180e01,END_Id_5b7a9e32-04e7-41c2-9bf0-463785b38ac8};
+  MSG_Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34 : boolean;
+  MSG_Id_05259b22-6a3b-43b9-9a83-c7640fae5242 : boolean;
+  MSG_Id_c17211af-6c05-4473-bfb4-d6735ea71ea4 : boolean;
+  MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255 : boolean;
+  MSG_Id_bfce9f15-4333-4a86-9a20-21cbbad8167f : boolean;
+  MSG_Id_5adac7f6-6781-44ae-b894-9f29823506d1 : boolean;
+ASSIGN
+  init(P1) := END_Id_8921db53-b2cf-4569-afd7-6765107a1630;
+  init(P2) := Id_23f7404e-40c3-4c6c-a274-aae58ad6185c;
+  init(P3) := Id_06c9a27e-2cfd-43ed-aace-8a45b95f9fba;
+  init(P4) := Id_7c8e4748-75e3-4510-8c87-52720d6e12c6;
+  init(MSG_Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34) := FALSE;
+  init(MSG_Id_05259b22-6a3b-43b9-9a83-c7640fae5242) := FALSE;
+  init(MSG_Id_c17211af-6c05-4473-bfb4-d6735ea71ea4) := FALSE;
+  init(MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255) := FALSE;
+  init(MSG_Id_bfce9f15-4333-4a86-9a20-21cbbad8167f) := FALSE;
+  init(MSG_Id_5adac7f6-6781-44ae-b894-9f29823506d1) := FALSE;
+  next(P1) := case
+    P1 = END_Id_8921db53-b2cf-4569-afd7-6765107a1630 : END_Id_8921db53-b2cf-4569-afd7-6765107a1630;
+    TRUE : P1;
+  esac;
+  next(P2) := case
+    P2 = Id_18ea2ca9-56c7-498b-a6d2-da8bc663430c : {Id_d5ebb8d3-d66d-467c-9cd2-f07dc896da3f};
+    P2 = Id_1dba83a6-3d2f-458f-98c9-16ac6d84ec0f : {Id_f8c4f1ee-18b1-4e42-b4f8-06c9ce98aae3};
+    P2 = Id_f8c4f1ee-18b1-4e42-b4f8-06c9ce98aae3 : {Id_3327094c-d714-40cc-8cee-a8c2088fd260};
+    P2 = Id_74a92f03-ba82-4a92-b2e7-fcee63445dc6 : {Id_d923fb72-cc26-4aa0-8e40-c690b3959e74};
+    P2 = Id_1bbfcaf7-2f4b-4db8-9645-5c859364be75 : {Id_b9d46dc8-488b-4368-8ecf-e1ff769e91a1};
+    P2 = Id_d5ebb8d3-d66d-467c-9cd2-f07dc896da3f : {Id_0eb1dd11-0a03-4a4a-aacb-246daa5b1686};
+    P2 = Id_4b2bd829-c84a-485a-b890-1a181b69f4d0 : {Id_4965f725-9681-4aba-97dd-023c52739ced};
+    P2 = Id_d923fb72-cc26-4aa0-8e40-c690b3959e74 : {Id_4965f725-9681-4aba-97dd-023c52739ced};
+    P2 = Id_3d075887-9e6d-4b0c-a675-ae7dc1a5a9a1 : {Id_bab9812e-c6f8-4f05-a551-d9818546f9c6};
+    P2 = Id_b9d46dc8-488b-4368-8ecf-e1ff769e91a1 : {Id_526f20a2-402c-404d-8e3a-083be9e58fd0};
+    P2 = Id_526f20a2-402c-404d-8e3a-083be9e58fd0 : {Id_4b2bd829-c84a-485a-b890-1a181b69f4d0};
+    P2 = Id_23f7404e-40c3-4c6c-a274-aae58ad6185c : {Id_18ea2ca9-56c7-498b-a6d2-da8bc663430c};
+    P2 = Id_3327094c-d714-40cc-8cee-a8c2088fd260 : END_Id_fbd8865e-a9fb-4c0a-97f2-efbe1b789b35;
+    P2 = Id_0eb1dd11-0a03-4a4a-aacb-246daa5b1686 : {Id_74a92f03-ba82-4a92-b2e7-fcee63445dc6,Id_1bbfcaf7-2f4b-4db8-9645-5c859364be75};
+    P2 = Id_4965f725-9681-4aba-97dd-023c52739ced : {Id_3d075887-9e6d-4b0c-a675-ae7dc1a5a9a1};
+    P2 = Id_bab9812e-c6f8-4f05-a551-d9818546f9c6 : {Id_1dba83a6-3d2f-458f-98c9-16ac6d84ec0f};
+    P2 = END_Id_fbd8865e-a9fb-4c0a-97f2-efbe1b789b35 : END_Id_fbd8865e-a9fb-4c0a-97f2-efbe1b789b35;
+    TRUE : P2;
+  esac;
+  next(P3) := case
+    P3 = Id_4f781210-694b-403e-bac9-93681834cae3 : {Id_c3f6e17b-1497-4792-8ee7-810bdd80f7f1};
+    P3 = Id_edd8fa71-38b3-46ca-80c7-0abe4a25f783 : {Id_4cad0295-0f88-4636-a4f6-b798916ee309};
+    P3 = Id_c3f6e17b-1497-4792-8ee7-810bdd80f7f1 : {Id_e3a1b823-de63-441d-9430-23b8005064bf};
+    P3 = Id_c500dc0c-e292-43a2-9fac-442816600bec : {Id_1900887b-485a-44d1-9551-7be66fbca42e};
+    P3 = Id_06c9a27e-2cfd-43ed-aace-8a45b95f9fba : {Id_c500dc0c-e292-43a2-9fac-442816600bec};
+    P3 = Id_4cad0295-0f88-4636-a4f6-b798916ee309 : {Id_e3a1b823-de63-441d-9430-23b8005064bf};
+    P3 = Id_9c2f38f4-6d15-4b23-b51d-afb9c21b9ffd : {Id_edd8fa71-38b3-46ca-80c7-0abe4a25f783};
+    P3 = Id_170e60d4-893e-492d-b410-b282c6636c16 : END_Id_6f9a071d-0fd7-4366-b236-5f8337c3ee92;
+    P3 = Id_1900887b-485a-44d1-9551-7be66fbca42e : {Id_4f781210-694b-403e-bac9-93681834cae3,Id_9c2f38f4-6d15-4b23-b51d-afb9c21b9ffd};
+    P3 = Id_e3a1b823-de63-441d-9430-23b8005064bf : {Id_170e60d4-893e-492d-b410-b282c6636c16};
+    P3 = END_Id_6f9a071d-0fd7-4366-b236-5f8337c3ee92 : END_Id_6f9a071d-0fd7-4366-b236-5f8337c3ee92;
+    TRUE : P3;
+  esac;
+  next(P4) := case
+    P4 = Id_73a667d9-30e9-45a6-b551-de0aa4f0bcdd : {Id_b59a0f69-a33a-4eec-9ae4-8c838f145a98};
+    P4 = Id_ca30de27-658c-46c0-9d5b-31a087cb0bbd : END_Id_5b7a9e32-04e7-41c2-9bf0-463785b38ac8;
+    P4 = Id_ee6d9547-ee54-470f-8c38-15065d6aef66 : {Id_3435284d-d473-4d79-8918-41feefee97ed};
+    P4 = Id_33c7b545-1adb-49eb-9371-e9d4255974c3 : {Id_ee6d9547-ee54-470f-8c38-15065d6aef66};
+    P4 = Id_7c8e4748-75e3-4510-8c87-52720d6e12c6 : {Id_1f7bd6c1-5aba-4b39-9ee5-8e72ae4b6cc2};
+    P4 = Id_d57ed7f6-59c9-4b54-b706-80ed3dbdfc6e : {Id_38f4619e-8003-4c5c-973b-54648de0958b};
+    P4 = Id_38f4619e-8003-4c5c-973b-54648de0958b : {Id_33c7b545-1adb-49eb-9371-e9d4255974c3};
+    P4 = Id_89e828e3-36f5-4419-8464-fc81cd429303 : {Id_fad45c03-7d6f-4292-afb3-4d051cad97d2};
+    P4 = Id_b59a0f69-a33a-4eec-9ae4-8c838f145a98 : {Id_fad45c03-7d6f-4292-afb3-4d051cad97d2};
+    P4 = Id_3435284d-d473-4d79-8918-41feefee97ed : {Id_89e828e3-36f5-4419-8464-fc81cd429303,Id_f83bb0d2-ef2c-406b-8f8d-1c47a7180e01};
+    P4 = Id_fad45c03-7d6f-4292-afb3-4d051cad97d2 : {Id_ca30de27-658c-46c0-9d5b-31a087cb0bbd};
+    P4 = Id_1f7bd6c1-5aba-4b39-9ee5-8e72ae4b6cc2 & MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255 : {Id_d57ed7f6-59c9-4b54-b706-80ed3dbdfc6e};
+    P4 = Id_1f7bd6c1-5aba-4b39-9ee5-8e72ae4b6cc2 & !MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255 : Id_1f7bd6c1-5aba-4b39-9ee5-8e72ae4b6cc2;
+    P4 = Id_f83bb0d2-ef2c-406b-8f8d-1c47a7180e01 : {Id_73a667d9-30e9-45a6-b551-de0aa4f0bcdd};
+    P4 = END_Id_5b7a9e32-04e7-41c2-9bf0-463785b38ac8 : END_Id_5b7a9e32-04e7-41c2-9bf0-463785b38ac8;
+    TRUE : P4;
+  esac;
+  next(MSG_Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34) := case
+    TRUE : MSG_Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34;
+  esac;
+  next(MSG_Id_05259b22-6a3b-43b9-9a83-c7640fae5242) := case
+    TRUE : MSG_Id_05259b22-6a3b-43b9-9a83-c7640fae5242;
+  esac;
+  next(MSG_Id_c17211af-6c05-4473-bfb4-d6735ea71ea4) := case
+    TRUE : MSG_Id_c17211af-6c05-4473-bfb4-d6735ea71ea4;
+  esac;
+  next(MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255) := case
+    (P2 = Id_bab9812e-c6f8-4f05-a551-d9818546f9c6) : TRUE;
+    (P4 = Id_1f7bd6c1-5aba-4b39-9ee5-8e72ae4b6cc2 & MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255) : FALSE;
+    TRUE : MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255;
+  esac;
+  next(MSG_Id_bfce9f15-4333-4a86-9a20-21cbbad8167f) := case
+    TRUE : MSG_Id_bfce9f15-4333-4a86-9a20-21cbbad8167f;
+  esac;
+  next(MSG_Id_5adac7f6-6781-44ae-b894-9f29823506d1) := case
+    TRUE : MSG_Id_5adac7f6-6781-44ae-b894-9f29823506d1;
+  esac;
+DEFINE
+  done := (P1 = END_Id_8921db53-b2cf-4569-afd7-6765107a1630) & (P2 = END_Id_fbd8865e-a9fb-4c0a-97f2-efbe1b789b35) & (P3 = END_Id_6f9a071d-0fd7-4366-b236-5f8337c3ee92) & (P4 = END_Id_5b7a9e32-04e7-41c2-9bf0-463785b38ac8);
+-- Default LTL
+LTLSPEC F done
+LTLSPEC G( MSG_Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34 -> F !MSG_Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34 )
+LTLSPEC G( MSG_Id_05259b22-6a3b-43b9-9a83-c7640fae5242 -> F !MSG_Id_05259b22-6a3b-43b9-9a83-c7640fae5242 )
+LTLSPEC G( MSG_Id_c17211af-6c05-4473-bfb4-d6735ea71ea4 -> F !MSG_Id_c17211af-6c05-4473-bfb4-d6735ea71ea4 )
+LTLSPEC G( MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255 -> F !MSG_Id_475a804c-c98d-46e9-9cb2-e91425d8b255 )
+LTLSPEC G( MSG_Id_bfce9f15-4333-4a86-9a20-21cbbad8167f -> F !MSG_Id_bfce9f15-4333-4a86-9a20-21cbbad8167f )
+LTLSPEC G( MSG_Id_5adac7f6-6781-44ae-b894-9f29823506d1 -> F !MSG_Id_5adac7f6-6781-44ae-b894-9f29823506d1 )
+LTLSPEC G F end_customer_hunger_satisfied
+LTLSPEC G F end_sistem_pembayaran_done_verifying
+LTLSPEC F (end_customer_hunger_satisfied && end_sistem_pembayaran_done_verifying)
