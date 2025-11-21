@@ -1,0 +1,71 @@
+{
+  "total": 9,
+  "passed": 6,
+  "failed": 3,
+  "errors": 0,
+  "properties": [
+    {
+      "id": "customer_completes",
+      "formula": "G F end_customer_hunger_satisfied",
+      "status": "PASSED",
+      "category": "liveness",
+      "description": "Customer eventually reaches end"
+    },
+    {
+      "id": "sistem_pembayaran_completes",
+      "formula": "G F end_sistem_pembayaran_done_verifying",
+      "status": "PASSED",
+      "category": "liveness",
+      "description": "Sistem Pembayaran eventually reaches end"
+    },
+    {
+      "id": "all_pools_complete",
+      "formula": "F (end_customer_hunger_satisfied && end_sistem_pembayaran_done_verifying)",
+      "status": "PASSED",
+      "category": "liveness",
+      "description": "All pools eventually reach their end states"
+    },
+    {
+      "id": "msg_id_7cca4dc1_d3ec_451f_85e3_ee8bd0255e34_delivered",
+      "formula": "G ( task_provide_order_number -> F task_receive_order_number )",
+      "status": "PASSED",
+      "category": "message_sync",
+      "description": "Message 'Provide Order Number' \u279c 'Receive Order Number' eventually received"
+    },
+    {
+      "id": "msg_id_05259b22_6a3b_43b9_9a83_c7640fae5242_delivered",
+      "formula": "G ( task_order_food -> F task_receive_food_order )",
+      "status": "FAILED",
+      "category": "message_sync",
+      "description": "Message 'Order Food' \u279c 'Receive Food Order' eventually received"
+    },
+    {
+      "id": "msg_id_c17211af_6c05_4473_bfb4_d6735ea71ea4_delivered",
+      "formula": "G ( task_deliver_order -> F task_receive_order )",
+      "status": "FAILED",
+      "category": "message_sync",
+      "description": "Message 'Deliver Order' \u279c 'Receive Order' eventually received"
+    },
+    {
+      "id": "msg_id_475a804c_c98d_46e9_9cb2_e91425d8b255_delivered",
+      "formula": "G ( send_send_confirmation -> F receive_receive_confirmation )",
+      "status": "FAILED",
+      "category": "message_sync",
+      "description": "Message 'Send Confirmation' \u279c 'Receive Confirmation' eventually received"
+    },
+    {
+      "id": "msg_id_bfce9f15_4333_4a86_9a20_21cbbad8167f_delivered",
+      "formula": "G ( task_send_notification -> F task_receive_notification )",
+      "status": "PASSED",
+      "category": "message_sync",
+      "description": "Message 'Send Notification' \u279c 'Receive Notification' eventually received"
+    },
+    {
+      "id": "msg_id_5adac7f6_6781_44ae_b894_9f29823506d1_delivered",
+      "formula": "G ( task_send_notification -> F task_receive_notification )",
+      "status": "PASSED",
+      "category": "message_sync",
+      "description": "Message 'Send Notification' \u279c 'Receive Notification' eventually received"
+    }
+  ]
+}

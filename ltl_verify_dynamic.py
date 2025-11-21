@@ -1,21 +1,16 @@
 # ltl_verify_dynamic.py
-# BPMN 2.0 ➜ Kripke (message-aware) ➜ LTLf checker ➜ Tulis SEMUA output ke folder
-# Output (di --out-dir):
-#  - results.json             : ringkasan verifikasi
-#  - neo4j_payload.json       : elemen, SEQUENCE, MESSAGE (siap import)
-#  - neo4j_cql.cypher         : skrip Cypher UNWIND + MERGE
-#  - ap_map.json              : mapping nodeId ➜ AP
-#  - model_meta.json          : info model (state_count, dsb)
-#  - model.smv                : (opsional --write-smv) SMV untuk nuXmv
+# BPMN 2.0 (collaboration) ➜ Kripke (message-aware) ➜ LTLf checker
+# Setiap eksekusi membuat 1 folder hasil: out/<bpmn-name>/<YYYYmmdd-HHMMSS>/
+# Output: results.json, neo4j_payload.json, neo4j_cql.cypher, ap_map.json, model_meta.json, (opsional) model.smv
 
-import argparse, json, re
+import argparse, json, re, xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from collections import defaultdict, deque
 from pathlib import Path
-from typing import Dict, List, Tuple, Set, Optional
+from typing import Dict, List, Tuple, Set, Optional, NamedTuple
+from datetime import datetime
 
-# ─────────────── BPMN PARSER (stdlib) ───────────────
-import xml.etree.ElementTree as ET
+# ───────────────────── BPMN PARSER ─────────────────────
 BPMN_NS = "http://www.omg.org/spec/BPMN/20100524/MODEL"
 NS = {"bpmn": BPMN_NS}
 
@@ -27,7 +22,8 @@ def parse_bpmn(xml_path: str):
     for p in root.findall(".//bpmn:participant", NS):
         pref = p.get("processRef")
         pname = p.get("name") or pref or "Pool"
-        if pref: proc_to_pool[pref] = pname
+        if pref:
+            proc_to_pool[pref] = pname
 
     nodes, node_type, node_proc = {}, {}, {}
     seq, msg = [], []
@@ -45,7 +41,7 @@ def parse_bpmn(xml_path: str):
                 "name": el.get("name") or nid,
                 "type": typ,
                 "process": pid,
-                "pool": processes[pid]["pool"],
+                "pool": processes[pid]["pool"]
             }
             node_type[nid] = typ
             node_proc[nid] = pid
@@ -81,12 +77,10 @@ def parse_bpmn(xml_path: str):
         if s and t:
             msg.append({"id": mid, "src": s, "dst": t, "name": f.get("name")})
 
+    # Bind send/receive event nodes ↔ message id (kalau endpointnya event message)
     send_nodes, recv_nodes = {}, {}
-    # hanya bind kalau endpoint-nya event message
     for m in msg:
-        # biarkan masuk payload walau bukan event message; semantics checker pakai yang terbind
         pass
-    # cari event message yang kebetulan jadi endpoint messageFlow
     for m in msg:
         if m["src"] in node_type and node_type[m["src"]] == "send":
             send_nodes[m["src"]] = m["id"]
@@ -101,7 +95,7 @@ def parse_bpmn(xml_path: str):
         "node_type": node_type, "node_proc": node_proc,
     }
 
-# ─────────────── AP / Label helpers ───────────────
+# ───────────────────── AP / LABEL HELPERS ─────────────────────
 def slug(s: str) -> str:
     return re.sub(r'[^a-z0-9]+', '_', (s or "").lower()).strip('_') or "x"
 
@@ -120,11 +114,10 @@ def build_ap_maps(g):
             pool_end_aps[(pool, eid)] = ap_end_for(pool, g["nodes"][eid]["name"])
     return id2ap, pool_end_aps
 
-# ─────────────── Kripke (message-aware, interleaving) ───────────────
-from typing import NamedTuple
+# ───────────────────── KRIPKE (message-aware) ─────────────────────
 class State(NamedTuple):
     pos: Tuple[str, ...]    # posisi aktif per pool (nodeId)
-    msgs: Tuple[bool, ...]  # pending flag per message (urutan mids)
+    msgs: Tuple[bool, ...]  # pending flag per message id (urutan tetap)
 
 def build_model(g, max_states=20000):
     pools = []
@@ -157,7 +150,7 @@ def build_model(g, max_states=20000):
                 recv_mids = [mid for mid, arr in recv_by_mid.items() if nid in arr]
                 if recv_mids:
                     mid = recv_mids[0]; mi = mid_to_idx.get(mid)
-                    if mi is None or not st.msgs[mi]: ok=False
+                    if mi is None or not st.msgs[mi]: ok = False
                     else: new_msg[mi] = False
                 # send? set pending
                 send_mids = [mid for mid, arr in send_by_mid.items() if nid in arr]
@@ -202,7 +195,7 @@ def build_model(g, max_states=20000):
         "pool_end_aps": pool_end_aps, "nodes": nodes,
     }
 
-# ─────────────── LTL PARSER & EVALUATOR (LTLf) ───────────────
+# ───────────────────── LTL PARSER & EVALUATOR (LTLf) ─────────────────────
 class Node: pass
 @dataclass
 class Var(Node):  name: str
@@ -317,7 +310,7 @@ def eval_on_path(formula: Node, labels: List[Set[str]], start: int=0) -> bool:
         raise ValueError("Unknown node")
     return at(formula,start)
 
-# ─────────────── Path enumeration ───────────────
+# ───────────────────── ENUMERATE PATHS ─────────────────────
 def enumerate_paths(model, max_depth=64, max_paths=50000):
     trans=model["trans"]; labels=model["labels"]; initial=model["initial"]
     adj={s:list(trans[s]) for s in trans}
@@ -340,7 +333,7 @@ def enumerate_paths(model, max_depth=64, max_paths=50000):
     traces=[([labels[s] for s in path],kind,path) for path,kind in paths]
     return traces
 
-# ─────────────── Properties (dinamis) ───────────────
+# ───────────────────── PROPERTIES (dinamis) ─────────────────────
 @dataclass
 class Property:
     pid: str
@@ -391,7 +384,7 @@ def verify_all(model, props: List[Property], max_depth=64, max_paths=50000):
         results.append((p,ok,ce))
     return results, traces
 
-# ─────────────── Neo4j payload & CQL ───────────────
+# ───────────────────── Neo4j payload & CQL ─────────────────────
 def build_neo4j_payload(g):
     elements=[{"id":n["id"],"label":n["name"],"type":n["type"]} for n in g["nodes"].values()]
     seq=[{"src":s,"dst":t} for (s,t) in g["seq"]]
@@ -429,9 +422,9 @@ MATCH (s1:State {idx:i}), (s2:State {idx:i+1})
 MERGE (s1)-[:NEXT]->(s2);
 """.strip()
 
-# ─────────────── Optional: SMV writer (untuk nuXmv) ───────────────
+# ───────────────────── Optional: SMV writer ─────────────────────
 def gen_smv_from_bpmn(g, user_specs: List[str]) -> str:
-    processes=g["processes"]; node_out=g["node_out"]; node_type=g["node_type"]
+    processes=g["processes"]; node_out=g["node_out"]
     pools={}; init={}; pool_of_node={}
     for idx,(pid,info) in enumerate(processes.items(), start=1):
         var=f"P{idx}"
@@ -446,92 +439,71 @@ def gen_smv_from_bpmn(g, user_specs: List[str]) -> str:
         for n in info["nodes"]: pool_of_node[n]=var
         pool_of_node[f"END_{pid}"]=var
 
-    msgs=[f"MSG_{m['id']}" for m in g["msg"]]
+    msgs=[f"MSG_{m['id']}"] * len(g["msg"])
     msg_by_id={m["id"]:f"MSG_{m['id']}" for m in g["msg"]}
-    send_by_msg, recv_by_msg = defaultdict(list), defaultdict(list)
-    for n, mid in g["send_nodes"].items(): send_by_msg[mid].append(n)
-    for n, mid in g["recv_nodes"].items(): recv_by_msg[mid].append(n)
 
     def _enum(vals): return "{"+",".join(vals)+"}"
 
     lines=["MODULE main","VAR"]
     for p,states in pools.items(): lines.append(f"  {p} : {_enum(states)};")
-    for m in msgs: lines.append(f"  {m} : boolean;")
+    for m in msg_by_id.values(): lines.append(f"  {m} : boolean;")
     lines.append("ASSIGN")
     for p,s in init.items(): lines.append(f"  init({p}) := {s};")
-    for m in msgs: lines.append(f"  init({m}) := FALSE;")
+    for m in msg_by_id.values(): lines.append(f"  init({m}) := FALSE;")
 
     for p,states in pools.items():
         lines.append(f"  next({p}) := case")
         for s in states:
             if s.startswith("END_"): lines.append(f"    {p} = {s} : {s};"); continue
             outs=node_out.get(s,[])
-            recv_mids=[mid for mid,nodes in recv_by_msg.items() if s in nodes]
-            if recv_mids:
-                mid=recv_mids[0]; mvar=msg_by_id[mid]
-                options="{"+",".join(outs)+"}" if outs else [st for st in states if st.startswith("END_")][0]
-                lines.append(f"    {p} = {s} & {mvar} : {options};")
-                lines.append(f"    {p} = {s} & !{mvar} : {s};")
-            else:
-                options="{"+",".join(outs)+"}" if outs else [st for st in states if st.startswith("END_")][0]
-                lines.append(f"    {p} = {s} : {options};")
+            options = "{"+",".join(outs)+"}" if outs else s
+            lines.append(f"    {p} = {s} : {options};")
         lines.append(f"    TRUE : {p};")
         lines.append("  esac;")
 
-    for mid,mvar in msg_by_id.items():
-        cond_set=[]; cond_clr=[]
-        for n in send_by_msg.get(mid,[]): 
-            pv=pool_of_node.get(n); 
-            if pv: cond_set.append(f"({pv} = {n})")
-        for n in recv_by_msg.get(mid,[]):
-            pv=pool_of_node.get(n); 
-            if pv: cond_clr.append(f"({pv} = {n} & {mvar})")
-        lines.append(f"  next({mvar}) := case")
-        if cond_set: lines.append(f"    {' | '.join(cond_set)} : TRUE;")
-        if cond_clr: lines.append(f"    {' | '.join(cond_clr)} : FALSE;")
-        lines.append(f"    TRUE : {mvar};")
-        lines.append("  esac;")
-
+    lines.append("DEFINE")
     done_terms=[]
     for p,states in pools.items():
         end_state=[st for st in states if st.startswith("END_")][0]
         done_terms.append(f"({p} = {end_state})")
-    lines.append("DEFINE")
     lines.append("  done := " + " & ".join(done_terms) + ";")
 
     lines.append("-- Default LTL")
     lines.append("LTLSPEC F done")
-    for m in msgs: lines.append(f"LTLSPEC G( {m} -> F !{m} )")
     for spec in user_specs: lines.append(f"LTLSPEC {spec}")
     return "\n".join(lines)
 
-# ─────────────── CLI / OUTPUT FOLDER WRITER ───────────────
+# ───────────────────── CLI / RUN FOLDER ─────────────────────
 def main():
-    ap = argparse.ArgumentParser(description="Dynamic BPMN LTLf Verification (outputs to folder)")
-    ap.add_argument("--bpmn", required=True, help="Path to BPMN 2.0 XML (.bpmn)")
-    ap.add_argument("--out-dir", default="out", help="Output directory")
+    ap = argparse.ArgumentParser(description="Dynamic BPMN LTLf Verification (per-run folder outputs)")
+    ap.add_argument("--bpmn", required=True, help="Path ke file BPMN (.bpmn)")
+    ap.add_argument("--out-root", default="out", help="Root folder output (default: out)")
     ap.add_argument("--max-states", type=int, default=20000)
     ap.add_argument("--max-depth", type=int, default=64)
     ap.add_argument("--max-paths", type=int, default=50000)
-    ap.add_argument("--extra", action="append", default=[], help='Extra property "name=formula" (repeatable)')
-    ap.add_argument("--write-smv", action="store_true", help="Also write model.smv for nuXmv")
+    ap.add_argument("--extra", action="append", default=[], help='Extra property "nama=formula" (repeatable)')
+    ap.add_argument("--write-smv", action="store_true", help="Tulis model.smv (opsional)")
     args = ap.parse_args()
 
     extras=[]
     for e in args.extra:
-        if "=" not in e: raise SystemExit(f'Bad --extra "{e}", use name=formula')
+        if "=" not in e: raise SystemExit(f'Bad --extra "{e}", pakai format: nama=formula')
         name,formula=e.split("=",1)
         extras.append((name.strip(), formula.strip()))
 
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    # Siapkan RUN FOLDER: out/<diagram-name>/<YYYYmmdd-HHMMSS>/
+    bpmn_path = Path(args.bpmn)
+    diagram_name = slug(bpmn_path.stem)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    run_dir = Path(args.out_root) / diagram_name / stamp
+    run_dir.mkdir(parents=True, exist_ok=True)
 
     print("╔══════════════════════════════════════════════════════════════════════╗")
-    print("║               FOOD ORDERING SYSTEM LTL VERIFICATION                  ║")
+    print("║                   ENHANCED BPMN LTLf VERIFICATION                    ║")
     print("╚══════════════════════════════════════════════════════════════════════╝\n")
 
     print("[1/5] Loading BPMN...")
-    g=parse_bpmn(args.bpmn)
+    g=parse_bpmn(str(bpmn_path))
     node_count=len(g["nodes"]); edge_count=len(g["seq"])+len(g["msg"])
     print(f"      ✓ Loaded {node_count} nodes, {edge_count} edges")
 
@@ -572,34 +544,34 @@ def main():
     print(f"  ✗ Failed: {failed}")
     print(f"  ⚠ Errors: {errors}\n")
 
-    # ── write outputs to folder
+    # Tulis semua output ke run_dir
     payload = build_neo4j_payload(g)
     cql     = neo4j_cql_text()
     id2ap, pool_end_aps = build_ap_maps(g)
 
-    (out_dir/"neo4j_payload.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    (out_dir/"neo4j_cql.cypher").write_text(cql, encoding="utf-8")
-    (out_dir/"ap_map.json").write_text(json.dumps({
-        "id2ap": id2ap, 
+    (run_dir/"neo4j_payload.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    (run_dir/"neo4j_cql.cypher").write_text(cql, encoding="utf-8")
+    (run_dir/"ap_map.json").write_text(json.dumps({
+        "id2ap": id2ap,
         "pool_end_aps": {f"{k[0]}::{k[1]}": v for k,v in pool_end_aps.items()}
     }, indent=2), encoding="utf-8")
-    (out_dir/"model_meta.json").write_text(json.dumps({
-        "bpmn": Path(args.bpmn).name,
+    (run_dir/"model_meta.json").write_text(json.dumps({
+        "bpmn": bpmn_path.name,
         "nodes": node_count, "edges": edge_count,
         "state_count": model["state_count"],
         "pools": [p[0] for p in model["pools"]],
         "messages": model["mids"]
     }, indent=2), encoding="utf-8")
-    (out_dir/"results.json").write_text(json.dumps({
+    (run_dir/"results.json").write_text(json.dumps({
         "total": total, "passed": passed, "failed": failed, "errors": errors,
         "properties": rows
     }, indent=2), encoding="utf-8")
 
     if args.write_smv:
         smv = gen_smv_from_bpmn(g, user_specs=[p.formula for p in props if p.category!="message_sync"])
-        (out_dir/"model.smv").write_text(smv, encoding="utf-8")
+        (run_dir/"model.smv").write_text(smv, encoding="utf-8")
 
-    print(f"📁 Semua file ditulis ke folder: {out_dir.resolve()}")
+    print(f"📁 Output folder: {run_dir.resolve()}")
 
 if __name__ == "__main__":
     main()

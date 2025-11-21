@@ -1,0 +1,20 @@
+{
+  "bpmn": "Diagram 1.bpmn",
+  "nodes": 39,
+  "edges": 45,
+  "state_count": 256,
+  "pools": [
+    "Main Process",
+    "Customer",
+    "Sistem Pembayaran",
+    "Restaurant"
+  ],
+  "messages": [
+    "Id_7cca4dc1-d3ec-451f-85e3-ee8bd0255e34",
+    "Id_05259b22-6a3b-43b9-9a83-c7640fae5242",
+    "Id_c17211af-6c05-4473-bfb4-d6735ea71ea4",
+    "Id_475a804c-c98d-46e9-9cb2-e91425d8b255",
+    "Id_bfce9f15-4333-4a86-9a20-21cbbad8167f",
+    "Id_5adac7f6-6781-44ae-b894-9f29823506d1"
+  ]
+}
